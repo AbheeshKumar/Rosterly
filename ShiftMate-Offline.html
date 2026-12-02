@@ -1,0 +1,2152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#F8F9FA" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<title>ShiftMate — Roster &amp; Wage Tracker</title>
+<style>
+  :root {
+    --bg: #F8F9FA;
+    --surface: #FFFFFF;
+    --surface-container: #F1F4F9;
+    --surface-container-high: #E8EDF5;
+    --primary: #0B57D0;
+    --on-primary: #FFFFFF;
+    --primary-container: #D3E3FD;
+    --on-primary-container: #041E49;
+    --secondary-container: #C2E7FF;
+    --on-secondary-container: #001D35;
+    --text-primary: #1F1F1F;
+    --text-secondary: #444746;
+    --text-muted: #747775;
+    --outline: #747775;
+    --outline-variant: #C4C7C5;
+    --danger: #B3261E;
+    --danger-container: #F9DEDC;
+    --success: #146C2E;
+    --success-container: #C4EED0;
+    --radius-sm: 10px;
+    --radius-md: 16px;
+    --radius-lg: 24px;
+    --radius-pill: 999px;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+    --shadow-lg: 0 10px 28px rgba(0,0,0,0.16);
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: 'Roboto', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text-primary);
+    line-height: 1.4;
+    min-height: 100vh;
+    padding-bottom: calc(88px + env(safe-area-inset-bottom));
+    overscroll-behavior-y: contain;
+  }
+
+  /* Header */
+  .top-bar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: rgba(248, 249, 250, 0.94);
+    backdrop-filter: blur(10px);
+    padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid rgba(196, 199, 197, 0.45);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .brand-logo {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: var(--primary);
+    color: var(--on-primary);
+    display: grid;
+    place-items: center;
+    font-weight: 700;
+    font-size: 16px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .brand-title {
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: -0.2px;
+  }
+
+  .brand-sub {
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .demo-pill {
+    background: var(--secondary-container);
+    color: var(--on-secondary-container);
+    border: none;
+    border-radius: var(--radius-pill);
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .icon-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+  }
+  .icon-btn:active { background: var(--surface-container-high); }
+
+  /* Main Container */
+  .container {
+    max-width: 540px;
+    margin: 0 auto;
+    padding: 14px 16px;
+  }
+
+  .view-section { display: none; }
+  .view-section.active { display: block; animation: fadeIn 0.16s ease; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Cards */
+  .card {
+    background: var(--surface);
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid rgba(196, 199, 197, 0.35);
+    margin-bottom: 12px;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 14px 0 10px;
+  }
+
+  .section-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  /* Segmented Control */
+  .segmented {
+    display: inline-flex;
+    background: var(--surface-container);
+    padding: 3px;
+    border-radius: var(--radius-pill);
+    border: 1px solid rgba(196, 199, 197, 0.4);
+  }
+
+  .seg-btn {
+    border: none;
+    background: transparent;
+    padding: 6px 14px;
+    border-radius: var(--radius-pill);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    cursor: pointer;
+  }
+
+  .seg-btn.active {
+    background: var(--surface);
+    color: var(--primary);
+    box-shadow: var(--shadow-sm);
+  }
+
+  /* Calendar Controls */
+  .cal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    gap: 8px;
+  }
+
+  .cal-nav {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .cal-month-label {
+    font-size: 16px;
+    font-weight: 700;
+    min-width: 125px;
+    text-align: center;
+  }
+
+  .chip-btn {
+    border: 1px solid var(--outline-variant);
+    background: var(--surface);
+    color: var(--text-primary);
+    border-radius: var(--radius-pill);
+    padding: 5px 11px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .chip-btn:active { background: var(--surface-container); }
+
+  .weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    text-align: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+  }
+
+  .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+  }
+
+  .day-cell {
+    aspect-ratio: 1 / 1.06;
+    border-radius: 12px;
+    border: 1.5px solid transparent;
+    background: var(--surface);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 2px;
+    cursor: pointer;
+    position: relative;
+  }
+
+  .day-cell.other-month {
+    opacity: 0.38;
+    background: transparent;
+  }
+
+  .day-cell.today .day-num {
+    background: var(--primary-container);
+    color: var(--on-primary-container);
+    font-weight: 700;
+  }
+
+  .day-cell.selected {
+    border-color: var(--primary);
+    background: #F3F7FE;
+  }
+
+  .day-num {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+
+  .dot-row {
+    display: flex;
+    gap: 3px;
+    flex-wrap: wrap;
+    justify-content: center;
+    min-height: 7px;
+  }
+
+  .shift-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+  }
+
+  /* Weekly Strip */
+  .week-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 5px;
+  }
+
+  .week-cell {
+    background: var(--surface);
+    border: 1.5px solid rgba(196, 199, 197, 0.4);
+    border-radius: 14px;
+    padding: 8px 3px;
+    text-align: center;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .week-cell.selected {
+    border-color: var(--primary);
+    background: #F3F7FE;
+  }
+
+  .week-cell.today .day-num {
+    background: var(--primary-container);
+    color: var(--on-primary-container);
+  }
+
+  .week-day-name {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-muted);
+  }
+
+  .week-hrs {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--primary);
+    min-height: 14px;
+  }
+
+  /* Shift Cards */
+  .shift-card {
+    background: var(--surface);
+    border-radius: var(--radius-md);
+    padding: 13px 14px;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid rgba(196, 199, 197, 0.35);
+    border-left: 5px solid var(--primary);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    cursor: pointer;
+  }
+
+  .shift-card:active { transform: scale(0.992); }
+
+  .shift-info { flex: 1; min-width: 0; }
+
+  .shift-top {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 3px;
+    flex-wrap: wrap;
+  }
+
+  .job-title {
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  .badge {
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: var(--radius-pill);
+    background: var(--surface-container-high);
+    color: var(--text-secondary);
+  }
+
+  .badge.recurring {
+    background: var(--primary-container);
+    color: var(--on-primary-container);
+  }
+
+  .shift-time {
+    font-size: 13px;
+    color: var(--text-secondary);
+    font-weight: 500;
+  }
+
+  .shift-note {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 3px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .shift-pay-box {
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  .shift-pay {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--success);
+  }
+
+  .shift-hrs {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+
+  /* Empty State */
+  .empty-state {
+    text-align: center;
+    padding: 28px 16px;
+    background: var(--surface);
+    border-radius: var(--radius-md);
+    border: 1px dashed var(--outline-variant);
+    color: var(--text-muted);
+  }
+
+  .empty-state p { font-size: 13.5px; margin-bottom: 12px; }
+
+  /* Buttons */
+  .btn {
+    border: none;
+    border-radius: var(--radius-pill);
+    padding: 10px 18px;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .btn-primary {
+    background: var(--primary);
+    color: var(--on-primary);
+  }
+
+  .btn-tonal {
+    background: var(--secondary-container);
+    color: var(--on-secondary-container);
+  }
+
+  .btn-outline {
+    background: transparent;
+    border: 1px solid var(--outline-variant);
+    color: var(--text-primary);
+  }
+
+  .btn-danger {
+    background: var(--danger-container);
+    color: var(--danger);
+  }
+
+  .btn-block { width: 100%; }
+
+  /* FAB */
+  .fab {
+    position: fixed;
+    right: 18px;
+    bottom: calc(82px + env(safe-area-inset-bottom));
+    z-index: 25;
+    background: var(--primary);
+    color: var(--on-primary);
+    border: none;
+    border-radius: 18px;
+    padding: 14px 20px;
+    font-size: 14px;
+    font-weight: 700;
+    box-shadow: var(--shadow-lg);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+  }
+
+  .fab:active { transform: scale(0.96); }
+
+  /* Bottom Navigation */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 30;
+    background: var(--surface-container);
+    border-top: 1px solid rgba(196, 199, 197, 0.5);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+  }
+
+  .nav-item {
+    border: none;
+    background: transparent;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding: 4px 0;
+    color: var(--text-secondary);
+    cursor: pointer;
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  .nav-pill {
+    width: 54px;
+    height: 28px;
+    border-radius: var(--radius-pill);
+    display: grid;
+    place-items: center;
+    transition: background 0.15s;
+  }
+
+  .nav-item.active { color: var(--on-secondary-container); font-weight: 700; }
+  .nav-item.active .nav-pill { background: var(--secondary-container); }
+
+  /* Bottom Sheet Modal */
+  .backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+    z-index: 50;
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+  }
+
+  .backdrop.open { display: flex; }
+
+  .sheet {
+    background: var(--surface);
+    width: 100%;
+    max-width: 540px;
+    max-height: 90vh;
+    overflow-y: auto;
+    border-radius: 24px 24px 0 0;
+    padding: 12px 18px calc(24px + env(safe-area-inset-bottom));
+    box-shadow: var(--shadow-lg);
+    animation: slideUp 0.2s ease;
+  }
+
+  @keyframes slideUp {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+  }
+
+  .sheet-handle {
+    width: 36px;
+    height: 4px;
+    background: var(--outline-variant);
+    border-radius: 99px;
+    margin: 0 auto 12px;
+  }
+
+  .sheet-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+
+  .sheet-title {
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  /* Forms */
+  .form-group { margin-bottom: 13px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-secondary);
+    margin-bottom: 5px;
+  }
+
+  input, select {
+    width: 100%;
+    padding: 11px 12px;
+    border-radius: 12px;
+    border: 1.5px solid var(--outline-variant);
+    background: var(--surface);
+    color: var(--text-primary);
+    font-size: 14.5px;
+    font-family: inherit;
+  }
+
+  input:focus, select:focus {
+    outline: none;
+    border-color: var(--primary);
+  }
+
+  /* Color Swatches */
+  .color-grid {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .color-swatch {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 3px solid transparent;
+    cursor: pointer;
+  }
+
+  .color-swatch.selected {
+    border-color: var(--text-primary);
+    transform: scale(1.1);
+  }
+
+  /* Weekday Selector Pills */
+  .dow-row {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 5px;
+  }
+
+  .dow-pill {
+    padding: 9px 0;
+    border-radius: 10px;
+    border: 1.5px solid var(--outline-variant);
+    background: var(--surface);
+    font-size: 12px;
+    font-weight: 700;
+    text-align: center;
+    cursor: pointer;
+  }
+
+  .dow-pill.active {
+    background: var(--primary);
+    color: var(--on-primary);
+    border-color: var(--primary);
+  }
+
+  /* Live Preview Box */
+  .preview-box {
+    background: var(--surface-container);
+    border-radius: 14px;
+    padding: 12px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 12px 0;
+  }
+
+  .preview-metric span {
+    display: block;
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+
+  .preview-metric strong {
+    font-size: 17px;
+    color: var(--primary);
+  }
+
+  /* Summary KPI Grid */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .kpi-card {
+    background: var(--surface);
+    border-radius: var(--radius-md);
+    padding: 14px;
+    border: 1px solid rgba(196, 199, 197, 0.35);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .kpi-card.highlight {
+    background: var(--primary-container);
+    color: var(--on-primary-container);
+    border: none;
+  }
+
+  .kpi-label { font-size: 11.5px; font-weight: 700; opacity: 0.8; }
+  .kpi-value { font-size: 21px; font-weight: 800; margin-top: 3px; }
+
+  .progress-track {
+    height: 8px;
+    background: var(--surface-container-high);
+    border-radius: 99px;
+    overflow: hidden;
+    margin-top: 8px;
+  }
+
+  .progress-fill {
+    height: 100%;
+    border-radius: 99px;
+  }
+
+  /* Switch Row */
+  .switch-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 12px;
+    background: var(--surface-container);
+    border-radius: 12px;
+    margin-bottom: 12px;
+  }
+
+  .switch-row input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    accent-color: var(--primary);
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(92px + env(safe-area-inset-bottom));
+    transform: translateX(-50%) translateY(20px);
+    background: #303030;
+    color: #FFFFFF;
+    padding: 10px 18px;
+    border-radius: var(--radius-pill);
+    font-size: 13px;
+    font-weight: 500;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.2s ease;
+    z-index: 80;
+    white-space: nowrap;
+    box-shadow: var(--shadow-md);
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+</style>
+</head>
+<body>
+
+  <!-- Top App Bar -->
+  <header class="top-bar">
+    <div class="brand">
+      <div class="brand-logo">SM</div>
+      <div>
+        <div class="brand-title">ShiftMate</div>
+        <div class="brand-sub">Offline Roster &amp; Wages</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button id="demoBadgeBtn" class="demo-pill" onclick="clearDemoData()" style="display:none;" title="Tap to clear sample data">
+        Clear Sample
+      </button>
+      <button class="icon-btn" onclick="openSettingsModal()" aria-label="Settings &amp; Backup">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- 1. ROSTER / CALENDAR TAB -->
+    <section id="tab-roster" class="view-section active">
+      <div class="card">
+        <div class="cal-header">
+          <div class="cal-nav">
+            <button class="icon-btn" onclick="navigateCalendar(-1)" aria-label="Previous">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="15 18 9 12 15 6"></polyline></svg>
+            </button>
+            <div id="calMonthLabel" class="cal-month-label">Month Year</div>
+            <button class="icon-btn" onclick="navigateCalendar(1)" aria-label="Next">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            </button>
+          </div>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <button class="chip-btn" onclick="goToday()">Today</button>
+            <div class="segmented">
+              <button id="btnViewMonth" class="seg-btn active" onclick="setCalMode('month')">Month</button>
+              <button id="btnViewWeek" class="seg-btn" onclick="setCalMode('week')">Week</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="monthViewContainer">
+          <div class="weekdays">
+            <div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div><div>Sun</div>
+          </div>
+          <div id="calGrid" class="cal-grid"></div>
+        </div>
+
+        <div id="weekViewContainer" style="display:none;">
+          <div id="weekGrid" class="week-grid"></div>
+        </div>
+      </div>
+
+      <div class="section-header">
+        <div id="selectedDateHeading" class="section-title">Shifts</div>
+        <button class="chip-btn" onclick="openShiftModal()">+ Add on Date</button>
+      </div>
+      <div id="dayAgendaList"></div>
+    </section>
+
+    <!-- 2. RECURRING SCHEDULES TAB -->
+    <section id="tab-schedules" class="view-section">
+      <div class="section-header" style="margin-top:0;">
+        <div>
+          <div class="section-title">Weekly Repeating Schedules</div>
+          <div style="font-size:12px; color:var(--text-muted);">Auto-populates your roster every week</div>
+        </div>
+        <button class="btn btn-primary" onclick="openScheduleModal()">+ New Rule</button>
+      </div>
+      <div id="schedulesList"></div>
+    </section>
+
+    <!-- 3. JOBS & WAGES TAB -->
+    <section id="tab-jobs" class="view-section">
+      <div class="section-header" style="margin-top:0;">
+        <div>
+          <div class="section-title">My Jobs &amp; Hourly Rates</div>
+          <div style="font-size:12px; color:var(--text-muted);">Set wages &amp; default unpaid breaks</div>
+        </div>
+        <button class="btn btn-primary" onclick="openJobModal()">+ Add Job</button>
+      </div>
+      <div id="jobsList"></div>
+    </section>
+
+    <!-- 4. SUMMARY & EXPORT TAB -->
+    <section id="tab-summary" class="view-section">
+      <div class="card">
+        <div class="segmented" style="width:100%; display:grid; grid-template-columns:repeat(4,1fr); margin-bottom:10px;">
+          <button class="seg-btn active" data-period="week" onclick="setSummaryPeriod('week', this)">Week</button>
+          <button class="seg-btn" data-period="fortnight" onclick="setSummaryPeriod('fortnight', this)">Fortnight</button>
+          <button class="seg-btn" data-period="month" onclick="setSummaryPeriod('month', this)">Month</button>
+          <button class="seg-btn" data-period="custom" onclick="setSummaryPeriod('custom', this)">Custom</button>
+        </div>
+
+        <div id="customRangeRow" class="form-row" style="display:none; margin-top:8px;">
+          <div>
+            <label>From</label>
+            <input type="date" id="sumFrom" onchange="renderSummary()" />
+          </div>
+          <div>
+            <label>To</label>
+            <input type="date" id="sumTo" onchange="renderSummary()" />
+          </div>
+        </div>
+        <div id="summaryRangeText" style="font-size:12px; color:var(--text-muted); text-align:center;"></div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card highlight">
+          <div class="kpi-label">ESTIMATED GROSS PAY</div>
+          <div id="kpiPay" class="kpi-value">$0.00</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">TOTAL HOURS</div>
+          <div id="kpiHours" class="kpi-value">0.00h</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">SHIFTS WORKED</div>
+          <div id="kpiShifts" class="kpi-value">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">AVG HOURLY RATE</div>
+          <div id="kpiAvg" class="kpi-value">$0.00</div>
+        </div>
+      </div>
+
+      <div class="section-header">
+        <div class="section-title">Breakdown by Job</div>
+        <button class="btn btn-tonal" onclick="exportCSV()">Export CSV</button>
+      </div>
+      <div id="jobBreakdownList"></div>
+    </section>
+
+  </main>
+
+  <!-- Floating Action Button -->
+  <button class="fab" onclick="openShiftModal()">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+    Add Shift
+  </button>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-tab="roster" onclick="switchTab('roster', this)">
+      <div class="nav-pill">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+      </div>
+      Roster
+    </button>
+    <button class="nav-item" data-tab="schedules" onclick="switchTab('schedules', this)">
+      <div class="nav-pill">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="17 1 21 5 17 9"></polyline><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><polyline points="7 23 3 19 7 15"></polyline><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg>
+      </div>
+      Schedules
+    </button>
+    <button class="nav-item" data-tab="jobs" onclick="switchTab('jobs', this)">
+      <div class="nav-pill">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>
+      </div>
+      Jobs
+    </button>
+    <button class="nav-item" data-tab="summary" onclick="switchTab('summary', this)">
+      <div class="nav-pill">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+      </div>
+      Summary
+    </button>
+  </nav>
+
+  <!-- SHIFT MODAL -->
+  <div id="shiftBackdrop" class="backdrop" onclick="closeBackdrop(event, 'shiftBackdrop')">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <div id="shiftModalTitle" class="sheet-title">Add Shift</div>
+        <button class="icon-btn" onclick="closeModal('shiftBackdrop')">✕</button>
+      </div>
+
+      <input type="hidden" id="shiftEditId" />
+      <input type="hidden" id="shiftSeriesId" />
+
+      <div class="form-group">
+        <label>Job</label>
+        <select id="shiftJobId" onchange="onShiftJobChange()"></select>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Date</label>
+          <input type="date" id="shiftDate" onchange="updateShiftPreview()" />
+        </div>
+        <div class="form-group">
+          <label>Hourly Rate ($)</label>
+          <input type="number" step="0.01" id="shiftRate" oninput="updateShiftPreview()" />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Start Time</label>
+          <input type="time" id="shiftStart" value="09:00" onchange="updateShiftPreview()" />
+        </div>
+        <div class="form-group">
+          <label>End Time</label>
+          <input type="time" id="shiftEnd" value="17:00" onchange="updateShiftPreview()" />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Unpaid Break (mins)</label>
+          <input type="number" min="0" step="5" id="shiftBreak" value="30" oninput="updateShiftPreview()" />
+        </div>
+        <div class="form-group">
+          <label>Note (Optional)</label>
+          <input type="text" id="shiftNote" placeholder="e.g. Closing shift" />
+        </div>
+      </div>
+
+      <div id="repeatToggleWrapper">
+        <div class="switch-row">
+          <div>
+            <div style="font-size:13.5px; font-weight:700;">Repeat Weekly</div>
+            <div style="font-size:11.5px; color:var(--text-muted);">Auto-schedule this shift every week</div>
+          </div>
+          <input type="checkbox" id="shiftRepeatCheck" onchange="toggleShiftRepeatDays()" />
+        </div>
+
+        <div id="shiftRepeatDaysBox" style="display:none; margin-bottom:12px;">
+          <label>Repeat On Days</label>
+          <div class="dow-row" id="shiftDowRow"></div>
+          <div class="form-group" style="margin-top:10px;">
+            <label>End Date (Optional — leave blank to repeat indefinitely)</label>
+            <input type="date" id="shiftRepeatUntil" />
+          </div>
+        </div>
+      </div>
+
+      <div class="preview-box">
+        <div class="preview-metric">
+          <span>NET PAID HOURS</span>
+          <strong id="previewHours">7.50 hrs</strong>
+        </div>
+        <div class="preview-metric" style="text-align:right;">
+          <span>CALCULATED WAGE</span>
+          <strong id="previewWage" style="color:var(--success);">$0.00</strong>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:8px;">
+        <button id="btnDeleteShift" class="btn btn-danger" style="display:none;" onclick="deleteCurrentShift()">Delete</button>
+        <button class="btn btn-primary btn-block" onclick="saveShift()">Save Shift</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RECURRING SCHEDULE MODAL -->
+  <div id="scheduleBackdrop" class="backdrop" onclick="closeBackdrop(event, 'scheduleBackdrop')">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <div id="scheduleModalTitle" class="sheet-title">Weekly Schedule Rule</div>
+        <button class="icon-btn" onclick="closeModal('scheduleBackdrop')">✕</button>
+      </div>
+
+      <input type="hidden" id="schedEditId" />
+
+      <div class="form-group">
+        <label>Job</label>
+        <select id="schedJobId" onchange="onSchedJobChange()"></select>
+      </div>
+
+      <div class="form-group">
+        <label>Days of Week</label>
+        <div class="dow-row" id="schedDowRow"></div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Start Time</label>
+          <input type="time" id="schedStart" value="09:00" />
+        </div>
+        <div class="form-group">
+          <label>End Time</label>
+          <input type="time" id="schedEnd" value="17:00" />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Unpaid Break (mins)</label>
+          <input type="number" min="0" step="5" id="schedBreak" value="30" />
+        </div>
+        <div class="form-group">
+          <label>Hourly Rate ($)</label>
+          <input type="number" step="0.01" id="schedRate" />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Starts From</label>
+          <input type="date" id="schedStartDate" />
+        </div>
+        <div class="form-group">
+          <label>Ends On (Optional)</label>
+          <input type="date" id="schedEndDate" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Note (Optional)</label>
+        <input type="text" id="schedNote" placeholder="e.g. Fixed weekly roster" />
+      </div>
+
+      <div style="display:flex; gap:8px;">
+        <button id="btnDeleteSched" class="btn btn-danger" style="display:none;" onclick="deleteCurrentSchedule()">Delete Rule</button>
+        <button class="btn btn-primary btn-block" onclick="saveSchedule()">Save Schedule</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- JOB MODAL -->
+  <div id="jobBackdrop" class="backdrop" onclick="closeBackdrop(event, 'jobBackdrop')">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <div id="jobModalTitle" class="sheet-title">Add Job</div>
+        <button class="icon-btn" onclick="closeModal('jobBackdrop')">✕</button>
+      </div>
+
+      <input type="hidden" id="jobEditId" />
+
+      <div class="form-group">
+        <label>Job Title / Workplace</label>
+        <input type="text" id="jobTitle" placeholder="e.g. Barista, Warehouse, Retail" />
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Hourly Wage ($)</label>
+          <input type="number" step="0.01" min="0" id="jobRate" placeholder="28.50" />
+        </div>
+        <div class="form-group">
+          <label>Default Unpaid Break (mins)</label>
+          <input type="number" min="0" step="5" id="jobBreak" value="30" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Color Tag</label>
+        <div class="color-grid" id="jobColorGrid"></div>
+      </div>
+
+      <div style="display:flex; gap:8px; margin-top:16px;">
+        <button id="btnDeleteJob" class="btn btn-danger" style="display:none;" onclick="deleteCurrentJob()">Delete</button>
+        <button class="btn btn-primary btn-block" onclick="saveJob()">Save Job</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS / BACKUP MODAL -->
+  <div id="settingsBackdrop" class="backdrop" onclick="closeBackdrop(event, 'settingsBackdrop')">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <div class="sheet-title">Data &amp; Backups</div>
+        <button class="icon-btn" onclick="closeModal('settingsBackdrop')">✕</button>
+      </div>
+
+      <p style="font-size:13px; color:var(--text-secondary); margin-bottom:14px;">
+        All roster data is stored locally on your device. Export backups anytime to move between phones.
+      </p>
+
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <button class="btn btn-primary btn-block" onclick="exportJSON()">Download JSON Backup</button>
+        <button class="btn btn-tonal btn-block" onclick="document.getElementById('importFileInput').click()">Restore from JSON Backup</button>
+        <input type="file" id="importFileInput" accept=".json,application/json" style="display:none;" onchange="importJSON(event)" />
+        <button class="btn btn-outline btn-block" onclick="exportCSV()">Export Shifts Spreadsheet (CSV)</button>
+        <hr style="border:none; border-top:1px solid var(--outline-variant); margin:4px 0;" />
+        <button class="btn btn-outline btn-block" onclick="loadSampleData()">Load Demo Sample Roster</button>
+        <button class="btn btn-danger btn-block" onclick="wipeAllData()">Reset / Clear All Data</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+<script>
+const STORAGE_KEY = 'shiftmate_roster_v1';
+const JOB_COLORS = ['#0B57D0', '#146C2E', '#B3261E', '#8E24AA', '#D97706', '#00838F', '#C2185B', '#3949AB'];
+const DOW_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']; // 0=Mon .. 6=Sun
+
+let state = {
+  jobs: [],
+  shifts: [],      // single shifts & single-date overrides: { id, jobId, date, start, end, breakMins, rate, note, seriesId?, isSkipped? }
+  schedules: [],   // recurring rules: { id, jobId, days:[0..6], start, end, breakMins, rate, startDate, endDate, note }
+  isDemo: false
+};
+
+let currentTab = 'roster';
+let calMode = 'month';
+let viewDate = new Date();
+let selectedDateStr = toISODate(new Date());
+let summaryPeriod = 'week';
+let selectedJobColor = JOB_COLORS[0];
+
+// --- UTILITIES ---
+function toISODate(d) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function parseISODate(str) {
+  const [y, m, d] = str.split('-').map(Number);
+  return new Date(y, m - 1, d);
+}
+
+// Convert JS getDay() (0=Sun..6=Sat) to Mon=0..Sun=6
+function getMonDow(d) {
+  return (d.getDay() + 6) % 7;
+}
+
+function uid() {
+  return 'id_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+}
+
+function calcShiftMetrics(start, end, breakMins, rate) {
+  if (!start || !end) return { hours: 0, pay: 0 };
+  const [sh, sm] = start.split(':').map(Number);
+  const [eh, em] = end.split(':').map(Number);
+  let startTotal = sh * 60 + sm;
+  let endTotal = eh * 60 + em;
+  if (endTotal <= startTotal) endTotal += 24 * 60; // overnight shift support
+  const netMins = Math.max(0, (endTotal - startTotal) - (Number(breakMins) || 0));
+  const hours = netMins / 60;
+  const pay = hours * (Number(rate) || 0);
+  return { hours, pay };
+}
+
+function formatMoney(val) {
+  return '$' + (Number(val) || 0).toFixed(2);
+}
+
+function formatTime12(t) {
+  if (!t) return '';
+  const [h, m] = t.split(':').map(Number);
+  const suffix = h >= 12 ? 'PM' : 'AM';
+  const h12 = h % 12 || 12;
+  return `${h12}:${String(m).padStart(2, '0')} ${suffix}`;
+}
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(el._timer);
+  el._timer = setTimeout(() => el.classList.remove('show'), 2600);
+}
+
+// --- STORAGE ---
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  document.getElementById('demoBadgeBtn').style.display = state.isDemo ? 'inline-flex' : 'none';
+}
+
+function loadState() {
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (raw) {
+    try {
+      state = JSON.parse(raw);
+      document.getElementById('demoBadgeBtn').style.display = state.isDemo ? 'inline-flex' : 'none';
+      return;
+    } catch (e) {}
+  }
+  loadSampleData(true);
+}
+
+function loadSampleData(silent = false) {
+  const today = new Date();
+  const monday = new Date(today);
+  monday.setDate(today.getDate() - getMonDow(today));
+
+  const j1 = { id: 'job_cafe', title: 'Specialty Cafe', rate: 27.50, breakMins: 30, color: '#0B57D0' };
+  const j2 = { id: 'job_retail', title: 'Weekend Retail', rate: 31.00, breakMins: 45, color: '#146C2E' };
+
+  const dMon = toISODate(monday);
+  const dWed = toISODate(new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 2));
+  const dSat = toISODate(new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 5));
+
+  state = {
+    isDemo: true,
+    jobs: [j1, j2],
+    schedules: [
+      {
+        id: 'sched_1',
+        jobId: j1.id,
+        days: [0, 2, 4], // Mon, Wed, Fri
+        start: '07:00',
+        end: '14:30',
+        breakMins: 30,
+        rate: j1.rate,
+        startDate: dMon,
+        endDate: '',
+        note: 'Morning barista roster'
+      }
+    ],
+    shifts: [
+      {
+        id: 'shift_sat',
+        jobId: j2.id,
+        date: dSat,
+        start: '10:00',
+        end: '18:00',
+        breakMins: 45,
+        rate: j2.rate,
+        note: 'Floor coverage'
+      }
+    ]
+  };
+  saveState();
+  closeModal('settingsBackdrop');
+  renderAll();
+  if (!silent) showToast('Demo sample roster loaded');
+}
+
+function clearDemoData() {
+  if (!confirm('Clear sample jobs & shifts so you can enter your own roster?')) return;
+  state = { jobs: [], shifts: [], schedules: [], isDemo: false };
+  saveState();
+  renderAll();
+  showToast('Sample data cleared');
+}
+
+function wipeAllData() {
+  if (!confirm('Delete ALL jobs, schedules, and shifts permanently?')) return;
+  state = { jobs: [], shifts: [], schedules: [], isDemo: false };
+  saveState();
+  closeModal('settingsBackdrop');
+  renderAll();
+  showToast('All data cleared');
+}
+
+// --- EXPAND SHIFTS FOR DATE RANGE ---
+function getShiftsForDate(dateStr) {
+  const result = [];
+  const dObj = parseISODate(dateStr);
+  const dow = getMonDow(dObj);
+
+  // Explicit single shifts & overrides on this date
+  const explicit = state.shifts.filter(s => s.date === dateStr);
+  const overriddenSeriesIds = new Set(explicit.filter(s => s.seriesId).map(s => s.seriesId));
+
+  explicit.forEach(s => {
+    if (!s.isSkipped) {
+      result.push({ ...s, isVirtual: false });
+    }
+  });
+
+  // Recurring schedules matching this day of week
+  state.schedules.forEach(sc => {
+    if (overriddenSeriesIds.has(sc.id)) return;
+    if (!sc.days.includes(dow)) return;
+    if (sc.startDate && dateStr < sc.startDate) return;
+    if (sc.endDate && dateStr > sc.endDate) return;
+
+    result.push({
+      id: `virt_${sc.id}_${dateStr}`,
+      seriesId: sc.id,
+      jobId: sc.jobId,
+      date: dateStr,
+      start: sc.start,
+      end: sc.end,
+      breakMins: sc.breakMins,
+      rate: sc.rate,
+      note: sc.note,
+      isVirtual: true
+    });
+  });
+
+  return result.sort((a, b) => a.start.localeCompare(b.start));
+}
+
+function getShiftsInRange(fromStr, toStr) {
+  const all = [];
+  let cur = parseISODate(fromStr);
+  const end = parseISODate(toStr);
+  while (cur <= end) {
+    const ds = toISODate(cur);
+    all.push(...getShiftsForDate(ds));
+    cur.setDate(cur.getDate() + 1);
+  }
+  return all;
+}
+
+// --- NAVIGATION ---
+function switchTab(tab, btnEl) {
+  currentTab = tab;
+  document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  if (btnEl) btnEl.classList.add('active');
+  renderAll();
+}
+
+// --- CALENDAR ---
+function setCalMode(mode) {
+  calMode = mode;
+  document.getElementById('btnViewMonth').classList.toggle('active', mode === 'month');
+  document.getElementById('btnViewWeek').classList.toggle('active', mode === 'week');
+  document.getElementById('monthViewContainer').style.display = mode === 'month' ? 'block' : 'none';
+  document.getElementById('weekViewContainer').style.display = mode === 'week' ? 'block' : 'none';
+  renderCalendar();
+}
+
+function navigateCalendar(dir) {
+  if (calMode === 'month') {
+    viewDate = new Date(viewDate.getFullYear(), viewDate.getMonth() + dir, 1);
+  } else {
+    viewDate = new Date(viewDate.getFullYear(), viewDate.getMonth(), viewDate.getDate() + dir * 7);
+  }
+  renderCalendar();
+}
+
+function goToday() {
+  const now = new Date();
+  viewDate = new Date(now);
+  selectedDateStr = toISODate(now);
+  renderCalendar();
+  renderDayAgenda();
+}
+
+function selectDate(dateStr) {
+  selectedDateStr = dateStr;
+  viewDate = parseISODate(dateStr);
+  renderCalendar();
+  renderDayAgenda();
+}
+
+function renderCalendar() {
+  const todayStr = toISODate(new Date());
+  const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+  if (calMode === 'month') {
+    document.getElementById('calMonthLabel').textContent = `${monthNames[viewDate.getMonth()]} ${viewDate.getFullYear()}`;
+    const grid = document.getElementById('calGrid');
+    grid.innerHTML = '';
+
+    const firstOfMonth = new Date(viewDate.getFullYear(), viewDate.getMonth(), 1);
+    const startOffset = getMonDow(firstOfMonth);
+    const startCellDate = new Date(firstOfMonth);
+    startCellDate.setDate(1 - startOffset);
+
+    for (let i = 0; i < 42; i++) {
+      const cellDate = new Date(startCellDate.getFullYear(), startCellDate.getMonth(), startCellDate.getDate() + i);
+      const ds = toISODate(cellDate);
+      const shifts = getShiftsForDate(ds);
+
+      const cell = document.createElement('div');
+      cell.className = 'day-cell';
+      if (cellDate.getMonth() !== viewDate.getMonth()) cell.classList.add('other-month');
+      if (ds === todayStr) cell.classList.add('today');
+      if (ds === selectedDateStr) cell.classList.add('selected');
+      cell.onclick = () => selectDate(ds);
+
+      const dotsHtml = shifts.slice(0, 4).map(s => {
+        const job = state.jobs.find(j => j.id === s.jobId);
+        const col = job ? job.color : '#0B57D0';
+        return `<span class="shift-dot" style="background:${col}"></span>`;
+      }).join('');
+
+      cell.innerHTML = `<div class="day-num">${cellDate.getDate()}</div><div class="dot-row">${dotsHtml}</div>`;
+      grid.appendChild(cell);
+    }
+  } else {
+    const mon = new Date(viewDate);
+    mon.setDate(viewDate.getDate() - getMonDow(viewDate));
+    const sun = new Date(mon);
+    sun.setDate(mon.getDate() + 6);
+    document.getElementById('calMonthLabel').textContent = `${mon.getDate()} ${monthNames[mon.getMonth()].slice(0,3)} – ${sun.getDate()} ${monthNames[sun.getMonth()].slice(0,3)}`;
+
+    const wGrid = document.getElementById('weekGrid');
+    wGrid.innerHTML = '';
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + i);
+      const ds = toISODate(d);
+      const shifts = getShiftsForDate(ds);
+      const totalHrs = shifts.reduce((acc, s) => acc + calcShiftMetrics(s.start, s.end, s.breakMins, s.rate).hours, 0);
+
+      const cell = document.createElement('div');
+      cell.className = 'week-cell';
+      if (ds === todayStr) cell.classList.add('today');
+      if (ds === selectedDateStr) cell.classList.add('selected');
+      cell.onclick = () => selectDate(ds);
+
+      const dotsHtml = shifts.slice(0, 3).map(s => {
+        const job = state.jobs.find(j => j.id === s.jobId);
+        return `<span class="shift-dot" style="background:${job ? job.color : '#0B57D0'}"></span>`;
+      }).join('');
+
+      cell.innerHTML = `
+        <div class="week-day-name">${DOW_LABELS[i]}</div>
+        <div class="day-num">${d.getDate()}</div>
+        <div class="dot-row">${dotsHtml}</div>
+        <div class="week-hrs">${totalHrs > 0 ? totalHrs.toFixed(1) + 'h' : ''}</div>
+      `;
+      wGrid.appendChild(cell);
+    }
+  }
+}
+
+function renderDayAgenda() {
+  const dObj = parseISODate(selectedDateStr);
+  const label = dObj.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+  document.getElementById('selectedDateHeading').textContent = label;
+
+  const list = document.getElementById('dayAgendaList');
+  const shifts = getShiftsForDate(selectedDateStr);
+
+  if (shifts.length === 0) {
+    list.innerHTML = `
+      <div class="empty-state">
+        <p>No shifts rostered for this day.</p>
+        <button class="btn btn-tonal" onclick="openShiftModal()">+ Add Shift</button>
+      </div>`;
+    return;
+  }
+
+  list.innerHTML = shifts.map(s => {
+    const job = state.jobs.find(j => j.id === s.jobId) || { title: 'Unknown Job', color: '#0B57D0' };
+    const { hours, pay } = calcShiftMetrics(s.start, s.end, s.breakMins, s.rate);
+    const recBadge = s.seriesId ? `<span class="badge recurring">Weekly</span>` : '';
+    const brkBadge = s.breakMins > 0 ? `<span class="badge">-${s.breakMins}m break</span>` : '';
+    return `
+      <div class="shift-card" style="border-left-color:${job.color}" onclick='editShift(${JSON.stringify(s).replace(/'/g, "&apos;")})'>
+        <div class="shift-info">
+          <div class="shift-top">
+            <span class="job-title">${escapeHtml(job.title)}</span>
+            ${recBadge}
+            ${brkBadge}
+          </div>
+          <div class="shift-time">${formatTime12(s.start)} – ${formatTime12(s.end)} (${formatMoney(s.rate)}/hr)</div>
+          ${s.note ? `<div class="shift-note">${escapeHtml(s.note)}</div>` : ''}
+        </div>
+        <div class="shift-pay-box">
+          <div class="shift-pay">${formatMoney(pay)}</div>
+          <div class="shift-hrs">${hours.toFixed(2)} hrs</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+// --- JOBS ---
+function renderJobs() {
+  const list = document.getElementById('jobsList');
+  if (state.jobs.length === 0) {
+    list.innerHTML = `
+      <div class="empty-state">
+        <p>Add your jobs and hourly pay rates first.</p>
+        <button class="btn btn-primary" onclick="openJobModal()">+ Add Your First Job</button>
+      </div>`;
+    return;
+  }
+
+  // Calculate all-time / current month stats per job
+  const now = new Date();
+  const monthStart = toISODate(new Date(now.getFullYear(), now.getMonth(), 1));
+  const monthEnd = toISODate(new Date(now.getFullYear(), now.getMonth() + 1, 0));
+  const monthShifts = getShiftsInRange(monthStart, monthEnd);
+
+  list.innerHTML = state.jobs.map(j => {
+    const jShifts = monthShifts.filter(s => s.jobId === j.id);
+    const totals = jShifts.reduce((acc, s) => {
+      const m = calcShiftMetrics(s.start, s.end, s.breakMins, s.rate);
+      acc.hrs += m.hours;
+      acc.pay += m.pay;
+      return acc;
+    }, { hrs: 0, pay: 0 });
+
+    return `
+      <div class="shift-card" style="border-left-color:${j.color}" onclick="openJobModal('${j.id}')">
+        <div class="shift-info">
+          <div class="shift-top">
+            <span class="job-title">${escapeHtml(j.title)}</span>
+            <span class="badge">${j.breakMins}m default break</span>
+          </div>
+          <div class="shift-time">${formatMoney(j.rate)} / hour</div>
+          <div class="shift-note">This month: ${jShifts.length} shifts • ${totals.hrs.toFixed(1)} hrs</div>
+        </div>
+        <div class="shift-pay-box">
+          <div class="shift-pay">${formatMoney(totals.pay)}</div>
+          <div class="shift-hrs">this month</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function openJobModal(jobId = null) {
+  const grid = document.getElementById('jobColorGrid');
+  const job = jobId ? state.jobs.find(j => j.id === jobId) : null;
+
+  document.getElementById('jobModalTitle').textContent = job ? 'Edit Job' : 'Add Job';
+  document.getElementById('jobEditId').value = job ? job.id : '';
+  document.getElementById('jobTitle').value = job ? job.title : '';
+  document.getElementById('jobRate').value = job ? job.rate : '';
+  document.getElementById('jobBreak').value = job ? job.breakMins : 30;
+  document.getElementById('btnDeleteJob').style.display = job ? 'inline-flex' : 'none';
+  selectedJobColor = job ? job.color : JOB_COLORS[state.jobs.length % JOB_COLORS.length];
+
+  grid.innerHTML = JOB_COLORS.map(c => `
+    <div class="color-swatch ${c === selectedJobColor ? 'selected' : ''}"
+         style="background:${c}"
+         onclick="pickJobColor('${c}', this)"></div>
+  `).join('');
+
+  openModal('jobBackdrop');
+}
+
+function pickJobColor(c, el) {
+  selectedJobColor = c;
+  document.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function saveJob() {
+  const id = document.getElementById('jobEditId').value;
+  const title = document.getElementById('jobTitle').value.trim();
+  const rate = parseFloat(document.getElementById('jobRate').value);
+  const breakMins = parseInt(document.getElementById('jobBreak').value, 10) || 0;
+
+  if (!title) return showToast('Enter a job title');
+  if (isNaN(rate) || rate < 0) return showToast('Enter a valid hourly rate');
+
+  if (id) {
+    const idx = state.jobs.findIndex(j => j.id === id);
+    if (idx !== -1) state.jobs[idx] = { ...state.jobs[idx], title, rate, breakMins, color: selectedJobColor };
+  } else {
+    state.jobs.push({ id: uid(), title, rate, breakMins, color: selectedJobColor });
+  }
+  state.isDemo = false;
+  saveState();
+  closeModal('jobBackdrop');
+  renderAll();
+  showToast(id ? 'Job updated' : 'Job added');
+}
+
+function deleteCurrentJob() {
+  const id = document.getElementById('jobEditId').value;
+  if (!id) return;
+  if (!confirm('Delete this job? Existing shifts for this job will also be removed.')) return;
+  state.jobs = state.jobs.filter(j => j.id !== id);
+  state.shifts = state.shifts.filter(s => s.jobId !== id);
+  state.schedules = state.schedules.filter(sc => sc.jobId !== id);
+  saveState();
+  closeModal('jobBackdrop');
+  renderAll();
+  showToast('Job deleted');
+}
+
+// --- SHIFTS ---
+function populateJobSelect(selectId, selectedJobId = null) {
+  const sel = document.getElementById(selectId);
+  sel.innerHTML = state.jobs.map(j => `<option value="${j.id}">${escapeHtml(j.title)} (${formatMoney(j.rate)}/hr)</option>`).join('');
+  if (selectedJobId && state.jobs.some(j => j.id === selectedJobId)) {
+    sel.value = selectedJobId;
+  }
+}
+
+function renderDowPills(containerId, activeDays = []) {
+  const row = document.getElementById(containerId);
+  row.innerHTML = DOW_LABELS.map((lbl, idx) => `
+    <div class="dow-pill ${activeDays.includes(idx) ? 'active' : ''}"
+         data-dow="${idx}"
+         onclick="this.classList.toggle('active')">${lbl}</div>
+  `).join('');
+}
+
+function getSelectedDowPills(containerId) {
+  return Array.from(document.querySelectorAll(`#${containerId} .dow-pill.active`)).map(el => Number(el.dataset.dow));
+}
+
+function openShiftModal() {
+  if (state.jobs.length === 0) {
+    showToast('Add a job first');
+    switchTab('jobs', document.querySelector('.nav-item[data-tab="jobs"]'));
+    openJobModal();
+    return;
+  }
+
+  document.getElementById('shiftModalTitle').textContent = 'Add Shift';
+  document.getElementById('shiftEditId').value = '';
+  document.getElementById('shiftSeriesId').value = '';
+  document.getElementById('btnDeleteShift').style.display = 'none';
+  document.getElementById('repeatToggleWrapper').style.display = 'block';
+  document.getElementById('shiftRepeatCheck').checked = false;
+  document.getElementById('shiftRepeatDaysBox').style.display = 'none';
+  document.getElementById('shiftRepeatUntil').value = '';
+
+  populateJobSelect('shiftJobId');
+  const firstJob = state.jobs[0];
+  document.getElementById('shiftDate').value = selectedDateStr;
+  document.getElementById('shiftStart').value = '09:00';
+  document.getElementById('shiftEnd').value = '17:00';
+  document.getElementById('shiftBreak').value = firstJob.breakMins;
+  document.getElementById('shiftRate').value = firstJob.rate;
+  document.getElementById('shiftNote').value = '';
+
+  const dow = getMonDow(parseISODate(selectedDateStr));
+  renderDowPills('shiftDowRow', [dow]);
+  updateShiftPreview();
+  openModal('shiftBackdrop');
+}
+
+function editShift(shiftObj) {
+  document.getElementById('shiftModalTitle').textContent = shiftObj.seriesId ? 'Edit Scheduled Shift (This Date)' : 'Edit Shift';
+  document.getElementById('shiftEditId').value = shiftObj.isVirtual ? '' : shiftObj.id;
+  document.getElementById('shiftSeriesId').value = shiftObj.seriesId || '';
+  document.getElementById('btnDeleteShift').style.display = 'inline-flex';
+  document.getElementById('repeatToggleWrapper').style.display = 'none';
+
+  populateJobSelect('shiftJobId', shiftObj.jobId);
+  document.getElementById('shiftDate').value = shiftObj.date;
+  document.getElementById('shiftStart').value = shiftObj.start;
+  document.getElementById('shiftEnd').value = shiftObj.end;
+  document.getElementById('shiftBreak').value = shiftObj.breakMins;
+  document.getElementById('shiftRate').value = shiftObj.rate;
+  document.getElementById('shiftNote').value = shiftObj.note || '';
+
+  updateShiftPreview();
+  openModal('shiftBackdrop');
+}
+
+function onShiftJobChange() {
+  const job = state.jobs.find(j => j.id === document.getElementById('shiftJobId').value);
+  if (job) {
+    document.getElementById('shiftBreak').value = job.breakMins;
+    document.getElementById('shiftRate').value = job.rate;
+    updateShiftPreview();
+  }
+}
+
+function toggleShiftRepeatDays() {
+  const checked = document.getElementById('shiftRepeatCheck').checked;
+  document.getElementById('shiftRepeatDaysBox').style.display = checked ? 'block' : 'none';
+}
+
+function updateShiftPreview() {
+  const start = document.getElementById('shiftStart').value;
+  const end = document.getElementById('shiftEnd').value;
+  const brk = document.getElementById('shiftBreak').value;
+  const rate = document.getElementById('shiftRate').value;
+  const { hours, pay } = calcShiftMetrics(start, end, brk, rate);
+  document.getElementById('previewHours').textContent = `${hours.toFixed(2)} hrs`;
+  document.getElementById('previewWage').textContent = formatMoney(pay);
+}
+
+function saveShift() {
+  const editId = document.getElementById('shiftEditId').value;
+  const seriesId = document.getElementById('shiftSeriesId').value;
+  const jobId = document.getElementById('shiftJobId').value;
+  const date = document.getElementById('shiftDate').value;
+  const start = document.getElementById('shiftStart').value;
+  const end = document.getElementById('shiftEnd').value;
+  const breakMins = parseInt(document.getElementById('shiftBreak').value, 10) || 0;
+  const rate = parseFloat(document.getElementById('shiftRate').value) || 0;
+  const note = document.getElementById('shiftNote').value.trim();
+
+  if (!jobId || !date || !start || !end) return showToast('Please complete date and times');
+
+  const isRepeat = !editId && !seriesId && document.getElementById('shiftRepeatCheck').checked;
+  if (isRepeat) {
+    const days = getSelectedDowPills('shiftDowRow');
+    if (days.length === 0) return showToast('Select at least one day to repeat');
+    const endDate = document.getElementById('shiftRepeatUntil').value;
+    state.schedules.push({
+      id: uid(),
+      jobId,
+      days,
+      start,
+      end,
+      breakMins,
+      rate,
+      startDate: date,
+      endDate,
+      note
+    });
+    showToast('Weekly schedule created');
+  } else if (editId) {
+    const idx = state.shifts.findIndex(s => s.id === editId);
+    if (idx !== -1) {
+      state.shifts[idx] = { ...state.shifts[idx], jobId, date, start, end, breakMins, rate, note };
+    }
+    showToast('Shift updated');
+  } else {
+    // Either brand new single shift OR single-date override of a recurring series
+    state.shifts.push({
+      id: uid(),
+      seriesId: seriesId || undefined,
+      jobId,
+      date,
+      start,
+      end,
+      breakMins,
+      rate,
+      note
+    });
+    showToast(seriesId ? 'Updated shift for this date only' : 'Shift added');
+  }
+
+  state.isDemo = false;
+  selectedDateStr = date;
+  saveState();
+  closeModal('shiftBackdrop');
+  renderAll();
+}
+
+function deleteCurrentShift() {
+  const editId = document.getElementById('shiftEditId').value;
+  const seriesId = document.getElementById('shiftSeriesId').value;
+  const date = document.getElementById('shiftDate').value;
+
+  if (seriesId) {
+    // Skip this single occurrence by storing a skipped override
+    if (editId) {
+      const idx = state.shifts.findIndex(s => s.id === editId);
+      if (idx !== -1) state.shifts[idx].isSkipped = true;
+    } else {
+      state.shifts.push({
+        id: uid(),
+        seriesId,
+        jobId: document.getElementById('shiftJobId').value,
+        date,
+        start: '00:00',
+        end: '00:00',
+        breakMins: 0,
+        rate: 0,
+        isSkipped: true
+      });
+    }
+    showToast('Skipped shift for this date');
+  } else if (editId) {
+    state.shifts = state.shifts.filter(s => s.id !== editId);
+    showToast('Shift deleted');
+  }
+
+  saveState();
+  closeModal('shiftBackdrop');
+  renderAll();
+}
+
+// --- RECURRING SCHEDULES ---
+function renderSchedules() {
+  const list = document.getElementById('schedulesList');
+  if (state.schedules.length === 0) {
+    list.innerHTML = `
+      <div class="empty-state">
+        <p>No repeating weekly shifts yet. Set up fixed weekly rosters so they auto-fill your calendar.</p>
+        <button class="btn btn-primary" onclick="openScheduleModal()">+ Create Weekly Rule</button>
+      </div>`;
+    return;
+  }
+
+  list.innerHTML = state.schedules.map(sc => {
+    const job = state.jobs.find(j => j.id === sc.jobId) || { title: 'Unknown Job', color: '#0B57D0' };
+    const dayStr = sc.days.sort((a,b)=>a-b).map(d => DOW_LABELS[d]).join(', ');
+    const { hours, pay } = calcShiftMetrics(sc.start, sc.end, sc.breakMins, sc.rate);
+    const weeklyPay = pay * sc.days.length;
+    const weeklyHrs = hours * sc.days.length;
+
+    return `
+      <div class="shift-card" style="border-left-color:${job.color}" onclick="openScheduleModal('${sc.id}')">
+        <div class="shift-info">
+          <div class="shift-top">
+            <span class="job-title">${escapeHtml(job.title)}</span>
+            <span class="badge recurring">${dayStr}</span>
+          </div>
+          <div class="shift-time">${formatTime12(sc.start)} – ${formatTime12(sc.end)} (${sc.breakMins}m break)</div>
+          <div class="shift-note">From ${sc.startDate}${sc.endDate ? ' until ' + sc.endDate : ' • Ongoing'}</div>
+        </div>
+        <div class="shift-pay-box">
+          <div class="shift-pay">${formatMoney(weeklyPay)}/wk</div>
+          <div class="shift-hrs">${weeklyHrs.toFixed(1)} hrs/wk</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function openScheduleModal(schedId = null) {
+  if (state.jobs.length === 0) {
+    showToast('Add a job first');
+    switchTab('jobs', document.querySelector('.nav-item[data-tab="jobs"]'));
+    openJobModal();
+    return;
+  }
+
+  const sc = schedId ? state.schedules.find(s => s.id === schedId) : null;
+  document.getElementById('scheduleModalTitle').textContent = sc ? 'Edit Weekly Rule' : 'New Weekly Rule';
+  document.getElementById('schedEditId').value = sc ? sc.id : '';
+  document.getElementById('btnDeleteSched').style.display = sc ? 'inline-flex' : 'none';
+
+  populateJobSelect('schedJobId', sc ? sc.jobId : null);
+  const job = state.jobs.find(j => j.id === document.getElementById('schedJobId').value);
+
+  renderDowPills('schedDowRow', sc ? sc.days : [0, 2, 4]);
+  document.getElementById('schedStart').value = sc ? sc.start : '09:00';
+  document.getElementById('schedEnd').value = sc ? sc.end : '17:00';
+  document.getElementById('schedBreak').value = sc ? sc.breakMins : job.breakMins;
+  document.getElementById('schedRate').value = sc ? sc.rate : job.rate;
+  document.getElementById('schedStartDate').value = sc ? sc.startDate : selectedDateStr;
+  document.getElementById('schedEndDate').value = sc ? (sc.endDate || '') : '';
+  document.getElementById('schedNote').value = sc ? (sc.note || '') : '';
+
+  openModal('scheduleBackdrop');
+}
+
+function onSchedJobChange() {
+  const job = state.jobs.find(j => j.id === document.getElementById('schedJobId').value);
+  if (job) {
+    document.getElementById('schedBreak').value = job.breakMins;
+    document.getElementById('schedRate').value = job.rate;
+  }
+}
+
+function saveSchedule() {
+  const id = document.getElementById('schedEditId').value;
+  const jobId = document.getElementById('schedJobId').value;
+  const days = getSelectedDowPills('schedDowRow');
+  const start = document.getElementById('schedStart').value;
+  const end = document.getElementById('schedEnd').value;
+  const breakMins = parseInt(document.getElementById('schedBreak').value, 10) || 0;
+  const rate = parseFloat(document.getElementById('schedRate').value) || 0;
+  const startDate = document.getElementById('schedStartDate').value;
+  const endDate = document.getElementById('schedEndDate').value;
+  const note = document.getElementById('schedNote').value.trim();
+
+  if (days.length === 0) return showToast('Select at least one day of the week');
+  if (!start || !end || !startDate) return showToast('Complete start date and times');
+
+  if (id) {
+    const idx = state.schedules.findIndex(s => s.id === id);
+    if (idx !== -1) state.schedules[idx] = { id, jobId, days, start, end, breakMins, rate, startDate, endDate, note };
+  } else {
+    state.schedules.push({ id: uid(), jobId, days, start, end, breakMins, rate, startDate, endDate, note });
+  }
+
+  state.isDemo = false;
+  saveState();
+  closeModal('scheduleBackdrop');
+  renderAll();
+  showToast(id ? 'Weekly schedule updated' : 'Weekly schedule saved');
+}
+
+function deleteCurrentSchedule() {
+  const id = document.getElementById('schedEditId').value;
+  if (!id) return;
+  if (!confirm('Delete this weekly recurring schedule?')) return;
+  state.schedules = state.schedules.filter(s => s.id !== id);
+  state.shifts = state.shifts.filter(s => s.seriesId !== id);
+  saveState();
+  closeModal('scheduleBackdrop');
+  renderAll();
+  showToast('Weekly schedule deleted');
+}
+
+// --- SUMMARY & EXPORTS ---
+function setSummaryPeriod(period, btnEl) {
+  summaryPeriod = period;
+  document.querySelectorAll('#tab-summary .seg-btn').forEach(b => b.classList.remove('active'));
+  if (btnEl) btnEl.classList.add('active');
+  document.getElementById('customRangeRow').style.display = period === 'custom' ? 'grid' : 'none';
+  renderSummary();
+}
+
+function getSummaryRange() {
+  const base = parseISODate(selectedDateStr);
+  if (summaryPeriod === 'week') {
+    const mon = new Date(base);
+    mon.setDate(base.getDate() - getMonDow(base));
+    const sun = new Date(mon);
+    sun.setDate(mon.getDate() + 6);
+    return { from: toISODate(mon), to: toISODate(sun) };
+  }
+  if (summaryPeriod === 'fortnight') {
+    const mon = new Date(base);
+    mon.setDate(base.getDate() - getMonDow(base));
+    const sun2 = new Date(mon);
+    sun2.setDate(mon.getDate() + 13);
+    return { from: toISODate(mon), to: toISODate(sun2) };
+  }
+  if (summaryPeriod === 'month') {
+    const first = new Date(base.getFullYear(), base.getMonth(), 1);
+    const last = new Date(base.getFullYear(), base.getMonth() + 1, 0);
+    return { from: toISODate(first), to: toISODate(last) };
+  }
+  const f = document.getElementById('sumFrom').value || selectedDateStr;
+  const t = document.getElementById('sumTo').value || selectedDateStr;
+  return f <= t ? { from: f, to: t } : { from: t, to: f };
+}
+
+function renderSummary() {
+  const { from, to } = getSummaryRange();
+  if (!document.getElementById('sumFrom').value) document.getElementById('sumFrom').value = from;
+  if (!document.getElementById('sumTo').value) document.getElementById('sumTo').value = to;
+
+  document.getElementById('summaryRangeText').textContent = `Period: ${from} to ${to}`;
+  const shifts = getShiftsInRange(from, to);
+
+  let totalPay = 0;
+  let totalHours = 0;
+  const perJob = {};
+
+  shifts.forEach(s => {
+    const { hours, pay } = calcShiftMetrics(s.start, s.end, s.breakMins, s.rate);
+    totalPay += pay;
+    totalHours += hours;
+    if (!perJob[s.jobId]) perJob[s.jobId] = { hours: 0, pay: 0, count: 0 };
+    perJob[s.jobId].hours += hours;
+    perJob[s.jobId].pay += pay;
+    perJob[s.jobId].count += 1;
+  });
+
+  const avgRate = totalHours > 0 ? totalPay / totalHours : 0;
+  document.getElementById('kpiPay').textContent = formatMoney(totalPay);
+  document.getElementById('kpiHours').textContent = totalHours.toFixed(2) + 'h';
+  document.getElementById('kpiShifts').textContent = shifts.length;
+  document.getElementById('kpiAvg').textContent = formatMoney(avgRate) + '/h';
+
+  const breakdown = document.getElementById('jobBreakdownList');
+  if (shifts.length === 0) {
+    breakdown.innerHTML = `<div class="empty-state"><p>No shifts scheduled in this date range.</p></div>`;
+    return;
+  }
+
+  breakdown.innerHTML = Object.entries(perJob).map(([jobId, stat]) => {
+    const job = state.jobs.find(j => j.id === jobId) || { title: 'Unknown Job', color: '#0B57D0' };
+    const pct = totalPay > 0 ? Math.round((stat.pay / totalPay) * 100) : 0;
+    return `
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <div style="font-weight:700; font-size:15px;">${escapeHtml(job.title)}</div>
+            <div style="font-size:12px; color:var(--text-muted);">${stat.count} shifts • ${stat.hours.toFixed(2)} hrs (${pct}%)</div>
+          </div>
+          <div style="font-weight:800; font-size:16px; color:var(--success);">${formatMoney(stat.pay)}</div>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" style="width:${pct}%; background:${job.color};"></div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function downloadFileHelper(filename, mimeType, content) {
+  if (window.AndroidBridge && typeof window.AndroidBridge.saveFile === 'function') {
+    window.AndroidBridge.saveFile(filename, mimeType, content);
+    return;
+  }
+  const blob = new Blob([content], { type: mimeType });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast(`Downloaded ${filename}`);
+}
+
+function exportCSV() {
+  const { from, to } = getSummaryRange();
+  const shifts = getShiftsInRange(from, to);
+  if (shifts.length === 0) return showToast('No shifts in selected range to export');
+
+  const rows = [['Date', 'Job', 'Start', 'End', 'Break (mins)', 'Net Hours', 'Hourly Rate', 'Gross Pay', 'Note']];
+  shifts.forEach(s => {
+    const job = state.jobs.find(j => j.id === s.jobId) || { title: 'Unknown' };
+    const { hours, pay } = calcShiftMetrics(s.start, s.end, s.breakMins, s.rate);
+    rows.push([
+      s.date,
+      `"${job.title.replace(/"/g, '""')}"`,
+      s.start,
+      s.end,
+      s.breakMins,
+      hours.toFixed(2),
+      Number(s.rate).toFixed(2),
+      pay.toFixed(2),
+      `"${(s.note || '').replace(/"/g, '""')}"`
+    ]);
+  });
+
+  const csv = rows.map(r => r.join(',')).join('\n');
+  downloadFileHelper(`ShiftMate_${from}_to_${to}.csv`, 'text/csv', csv);
+}
+
+function exportJSON() {
+  const json = JSON.stringify(state, null, 2);
+  downloadFileHelper(`ShiftMate_Backup_${toISODate(new Date())}.json`, 'application/json', json);
+}
+
+function importJSON(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      if (!Array.isArray(parsed.jobs) || !Array.isArray(parsed.shifts)) {
+        throw new Error('Invalid backup format');
+      }
+      state = {
+        jobs: parsed.jobs,
+        shifts: parsed.shifts,
+        schedules: Array.isArray(parsed.schedules) ? parsed.schedules : [],
+        isDemo: false
+      };
+      saveState();
+      closeModal('settingsBackdrop');
+      renderAll();
+      showToast('Backup restored successfully');
+    } catch (err) {
+      showToast('Invalid JSON backup file');
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+// --- MODALS & ANDROID BACK ---
+function openModal(id) {
+  document.getElementById(id).classList.add('open');
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+function closeBackdrop(e, id) {
+  if (e.target.id === id) closeModal(id);
+}
+
+function openSettingsModal() {
+  openModal('settingsBackdrop');
+}
+
+window.handleAndroidBack = function() {
+  const openModals = ['shiftBackdrop', 'scheduleBackdrop', 'jobBackdrop', 'settingsBackdrop'];
+  for (const id of openModals) {
+    const el = document.getElementById(id);
+    if (el && el.classList.contains('open')) {
+      closeModal(id);
+      return true;
+    }
+  }
+  if (currentTab !== 'roster') {
+    switchTab('roster', document.querySelector('.nav-item[data-tab="roster"]'));
+    return true;
+  }
+  return false;
+};
+
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+}
+
+function renderAll() {
+  renderCalendar();
+  renderDayAgenda();
+  renderJobs();
+  renderSchedules();
+  renderSummary();
+}
+
+// Init
+loadState();
+renderAll();
+</script>
+</body>
+</html>

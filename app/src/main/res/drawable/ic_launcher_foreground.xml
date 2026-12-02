@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Calendar Card -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M30,34 h48 a6,6 0 0 1 6,6 v34 a6,6 0 0 1 -6,6 h-48 a6,6 0 0 1 -6,-6 v-34 a6,6 0 0 1 6,-6 z" />
+    <!-- Top Header Band -->
+    <path
+        android:fillColor="#D3E3FD"
+        android:pathData="M30,34 h48 a6,6 0 0 1 6,6 v8 h-60 v-8 a6,6 0 0 1 6,-6 z" />
+    <!-- Calendar Rings -->
+    <path
+        android:fillColor="#041E49"
+        android:pathData="M39,28 h4 v10 h-4 z M65,28 h4 v10 h-4 z" />
+    <!-- Checkmark / Clock Accent -->
+    <path
+        android:fillColor="#0B57D0"
+        android:pathData="M48,65 L39,56 L42.5,52.5 L48,58 L64.5,41.5 L68,45 Z" />
+</vector>
